@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Happy New Year Surprise!</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Great+Vibes&family=Montserrat:wght@300;500&display=swap');
+
+        :root {
+            --gold: #D4AF37;
+            --gold-light: #FEDC56;
+            --dark-bg: #050505;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: radial-gradient(circle at center, #1a1a2e 0%, #000000 100%);
+            overflow: hidden;
+            color: white;
+            margin: 0;
+            padding: 0;
+        }
+
+        .font-premium { font-family: 'Cinzel', serif; }
+        .font-script { font-family: 'Great Vibes', cursive; }
+
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* --- Premium Glassmorphism --- */
+        .glass-card {
+            background: rgba(20, 20, 20, 0.75);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(212, 175, 55, 0.4); /* Gold border hint */
+            box-shadow: 0 20px 50px 0 rgba(0, 0, 0, 0.6), inset 0 0 30px rgba(212, 175, 55, 0.1);
+        }
+
+        /* --- 3D Gift Box Animation --- */
+        .box-container {
+            position: relative;
+            width: 140px; /* Made slightly larger */
+            height: 140px;
+            margin: 0 auto;
+            cursor: pointer;
+            transform-style: preserve-3d;
+            perspective: 1000px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(1deg); }
+        }
+
+        .box-body {
+            width: 100%;
+            height: 100%;
+            /* Premium Burgundy Gradient */
+            background: linear-gradient(135deg, #4a0e0e 0%, #800020 50%, #2b0505 100%);
+            border-radius: 4px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            position: relative;
+            z-index: 10;
+            transition: transform 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .box-lid {
+            position: absolute;
+            top: -20px;
+            left: -10px;
+            width: 160px;
+            height: 35px;
+            /* Premium Gold Gradient */
+            background: linear-gradient(to bottom, #F7EF8A, #D4AF37, #C5A028);
+            border-radius: 4px;
+            z-index: 20;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border-bottom: 2px solid #8a6e18;
+        }
+
+        /* Gold Ribbons */
+        .ribbon-vertical {
+            position: absolute;
+            width: 25px;
+            height: 100%;
+            background: linear-gradient(to right, #B8860B, #FFD700, #B8860B);
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 0 5px rgba(0,0,0,0.2);
+        }
+        
+        .ribbon-lid {
+            position: absolute;
+            width: 25px;
+            height: 100%;
+            background: linear-gradient(to right, #B8860B, #FFF, #B8860B);
+            left: 50%;
+            transform: translateX(-50%);
+            top: 0;
+        }
+
+        /* Fancy Bow */
+        .box-bow {
+            position: absolute;
+            top: -35px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            z-index: 25;
+            transition: transform 0.4s ease;
+        }
+        
+        .box-bow::before, .box-bow::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            width: 50px;
+            height: 50px;
+            border: 8px solid #FFD700;
+            border-radius: 50% 50% 0 50%;
+            background: radial-gradient(circle at center, transparent 40%, #D4AF37 100%);
+            box-shadow: 0 5px 10px rgba(0,0,0,0.2);
+        }
+        
+        .box-bow::before {
+            left: -45px;
+            transform: rotate(30deg);
+            transform-origin: bottom right;
+            border-radius: 50% 50% 0 50%;
+        }
+        
+        .box-bow::after {
+            right: -45px;
+            transform: rotate(-30deg);
+            transform-origin: bottom left;
+            border-radius: 50% 50% 50% 0;
+        }
+
+        .box-container:hover .box-body {
+            transform: translateY(2px) scale(1.02);
+        }
+        
+        .box-container:hover .box-lid {
+            transform: translateY(-12px) rotateX(5deg);
+        }
+        
+        .box-container:hover .box-bow {
+            transform: translateX(-50%) translateY(-12px);
+        }
+
+        /* Inner Glow (Magic inside) */
+        .box-glow {
+            position: absolute;
+            top: 10%;
+            left: 10%;
+            width: 80%;
+            height: 80%;
+            background: radial-gradient(circle, #ffaa00 0%, transparent 70%);
+            opacity: 0;
+            animation: internal-pulse 1.5s infinite;
+            z-index: 15;
+            filter: blur(10px);
+        }
+
+        @keyframes internal-pulse {
+            0%, 100% { opacity: 0.2; transform: scale(0.8); }
+            50% { opacity: 0.6; transform: scale(1.1); }
+        }
+
+        .tap-hint {
+            animation: pulse-gold 2s infinite;
+        }
+
+        @keyframes pulse-gold {
+            0% { text-shadow: 0 0 0 rgba(212, 175, 55, 0.4); }
+            70% { text-shadow: 0 0 20px rgba(212, 175, 55, 0.8); }
+            100% { text-shadow: 0 0 0 rgba(212, 175, 55, 0.4); }
+        }
+
+        /* --- Text Gradients & Effects --- */
+        .text-gradient-gold {
+            background: linear-gradient(to right, #BF953F, #FCF6BA, #B38728, #FBF5B7, #AA771C);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .year-glitch {
+            position: relative;
+            display: inline-block;
+            font-size: 6rem;
+            font-weight: 900;
+            line-height: 1;
+        }
+
+        @media (max-width: 768px) {
+            .year-glitch { font-size: 4rem; }
+        }
+
+        /* --- Transitions --- */
+        .hidden-section {
+            display: none;
+            opacity: 0;
+            transform: scale(0.9);
+            transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .visible-flex {
+            display: flex;
+            opacity: 1;
+            transform: scale(1);
+        }
+    </style>
+</head>
+<body class="h-screen w-screen flex flex-col items-center justify-center relative select-none">
+
+    <!-- Canvas for Premium Fireworks -->
+    <canvas id="canvas-container"></canvas>
+
+    <!-- Stage 1: The Premium Gift -->
+    <div id="stage-gift" class="z-20 flex flex-col items-center justify-center text-center p-6 w-full max-w-md">
+        <h2 class="text-xl md:text-2xl mb-10 text-gray-300 font-light tracking-widest uppercase animate__animated animate__fadeInDown">
+            A Special Moment For You
+        </h2>
+        
+        <div class="box-container animate__animated animate__bounceIn" onclick="openGift()">
+            <div class="box-lid">
+                <div class="ribbon-lid"></div>
+            </div>
+            <div class="box-bow"></div>
+            <div class="box-body">
+                <div class="ribbon-vertical"></div>
+                <div class="box-glow"></div>
+            </div>
+        </div>
+
+        <p class="mt-16 text-sm md:text-base text-[#D4AF37] tracking-widest uppercase tap-hint animate__animated animate__fadeInUp" style="animation-delay: 0.5s;">
+            Tap to Reveal
+        </p>
+    </div>
+
+    <!-- Stage 2: The Premium Message -->
+    <div id="stage-message" class="hidden-section z-20 flex-col items-center justify-center w-11/12 max-w-3xl p-4">
+        
+        <div class="glass-card rounded-3xl p-8 md:p-12 w-full text-center relative overflow-hidden">
+            <!-- Decorative corner elements -->
+            <div class="absolute top-0 left-0 w-20 h-20 border-t-2 border-l-2 border-[#D4AF37] opacity-50 rounded-tl-3xl"></div>
+            <div class="absolute bottom-0 right-0 w-20 h-20 border-b-2 border-r-2 border-[#D4AF37] opacity-50 rounded-br-3xl"></div>
+
+            <p class="text-[#D4AF37] text-sm md:text-lg tracking-[0.3em] uppercase mb-4 font-premium">
+                Greetings
+            </p>
+
+            <h1 class="font-script text-6xl md:text-8xl mb-2 text-white drop-shadow-[0_0_15px_rgba(255,255,255,0.5)]">
+                Happy New Year
+            </h1>
+
+            <div class="my-6">
+                 <span class="year-glitch text-gradient-gold font-premium">2026</span>
+            </div>
+
+            <h2 id="recipient-name" class="text-2xl md:text-4xl text-white font-light tracking-wide font-premium mb-8">
+                <!-- Name goes here -->
+            </h2>
+
+            <div class="w-16 h-0.5 bg-[#D4AF37] mx-auto mb-8"></div>
+
+            <p class="text-gray-300 text-sm md:text-lg leading-loose font-light max-w-lg mx-auto">
+                "Here’s to the future. To new beginnings, new chapters, and the magic of new starts. May your year be as brilliant as gold."
+            </p>
+        </div>
+        
+        <button onclick="window.location.reload()" class="mt-8 text-gray-500 hover:text-white transition-colors text-xs uppercase tracking-widest opacity-50 hover:opacity-100">
+            Replay Animation
+        </button>
+    </div>
+
+    <script>
+        // --- Logic to handle URL params ---
+        const urlParams = new URLSearchParams(window.location.search);
+        const toName = urlParams.get('to');
+        const recipientEl = document.getElementById('recipient-name');
+        
+        if (toName) {
+            const safeName = toName.replace(/[<>]/g, '');
+            recipientEl.innerText = safeName;
+            document.title = `Happy New Year ${safeName}`;
+        } else {
+            recipientEl.style.display = 'none';
+        }
+
+        // --- Stage Management ---
+        function openGift() {
+            // Stop generating box sparks
+            if (boxSparkInterval) clearInterval(boxSparkInterval);
+
+            const stageGift = document.getElementById('stage-gift');
+            const stageMessage = document.getElementById('stage-message');
+            
+            // Animation out
+            stageGift.classList.add('animate__animated', 'animate__fadeOutUp');
+            
+            setTimeout(() => {
+                stageGift.style.display = 'none';
+                
+                // Show message
+                stageMessage.style.display = 'flex';
+                // Force reflow
+                void stageMessage.offsetWidth;
+                stageMessage.classList.remove('hidden-section');
+                stageMessage.classList.add('visible-flex');
+                
+                // Start Fireworks
+                startFireworks();
+                
+                // Initial burst sequence
+                burstSequence();
+            }, 600);
+        }
+
+        function burstSequence() {
+            // A sequence of rapid fireworks
+            let count = 0;
+            const interval = setInterval(() => {
+                launchRandomFirework();
+                // Add a second simultaneous shot for density
+                if (Math.random() > 0.5) launchRandomFirework();
+                
+                count++;
+                if (count > 25) clearInterval(interval); // Increased duration
+            }, 150); // Faster bursts
+        }
+
+        // --- Premium Fireworks Engine ---
+        const canvas = document.getElementById('canvas-container');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let boxSparkInterval; // To control the gift sparks
+        let width = window.innerWidth;
+        let height = window.innerHeight;
+
+        function resize() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        // Color palettes
+        const palettes = [
+            ['#D4AF37', '#FEDC56', '#FFFFFF'], // Gold
+            ['#FF0055', '#FF5588', '#FF99BB'], // Pink/Red
+            ['#00DDFF', '#0099FF', '#FFFFFF'], // Blue/Cyan
+            ['#9D00FF', '#D400FF', '#FF00FF']  // Purple
+        ];
+
+        class Particle {
+            constructor(x, y, color, type = 'firework') {
+                this.x = x;
+                this.y = y;
+                this.color = color;
+                this.type = type; // 'firework' or 'spark'
+                
+                if (type === 'firework') {
+                    const angle = Math.random() * Math.PI * 2;
+                    const velocity = Math.random() * 6 + 2; 
+                    this.vx = Math.cos(angle) * velocity;
+                    this.vy = Math.sin(angle) * velocity;
+                    this.friction = 0.96;
+                    this.gravity = 0.06;
+                    this.decay = Math.random() * 0.015 + 0.01;
+                    this.size = 2.5;
+                } else {
+                    // Magic sparks from box
+                    const angle = Math.random() * Math.PI * 2;
+                    const velocity = Math.random() * 1 + 0.5; // Slow floating
+                    this.vx = Math.cos(angle) * velocity;
+                    this.vy = Math.sin(angle) * velocity - 1; // Float up
+                    this.friction = 0.98;
+                    this.gravity = -0.02; // Anti-gravity for magical float
+                    this.decay = 0.03;
+                    this.size = Math.random() * 2 + 1;
+                }
+                
+                this.alpha = 1;
+            }
+
+            update() {
+                this.vx *= this.friction;
+                this.vy *= this.friction;
+                this.vy += this.gravity;
+                this.x += this.vx;
+                this.y += this.vy;
+                this.alpha -= this.decay;
+            }
+
+            draw(ctx) {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+                ctx.shadowBlur = this.type === 'spark' ? 15 : 10;
+                ctx.shadowColor = this.color;
+                ctx.restore();
+            }
+        }
+
+        // Magic sparks coming from the gift box before opening
+        function spawnBoxSparks() {
+            const box = document.querySelector('.box-container');
+            if (!box || box.offsetParent === null) return; // Stop if hidden
+
+            const rect = box.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            
+            // Spawn sparks from the "lid gap" area
+            for(let i=0; i<2; i++) {
+                const x = centerX + (Math.random() - 0.5) * 80;
+                const y = centerY + (Math.random() - 0.5) * 20;
+                particles.push(new Particle(x, y, '#FFD700', 'spark'));
+            }
+        }
+
+        // Rocket before explosion (simplified as instant spawn for better performance on mobile)
+        function createFirework(x, y) {
+            const palette = palettes[Math.floor(Math.random() * palettes.length)];
+            const particleCount = 120; 
+            
+            for (let i = 0; i < particleCount; i++) {
+                const color = palette[Math.floor(Math.random() * palette.length)];
+                particles.push(new Particle(x, y, color, 'firework'));
+            }
+        }
+
+        function launchRandomFirework() {
+            // Keep fireworks in the upper 60% of screen to avoid covering text too much
+            const x = Math.random() * (width * 0.8) + (width * 0.1);
+            const y = Math.random() * (height * 0.5) + (height * 0.1);
+            createFirework(x, y);
+        }
+
+        function animate() {
+            // Trail effect
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.2)'; 
+            ctx.fillRect(0, 0, width, height);
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.update();
+                p.draw(ctx);
+                if (p.alpha <= 0) {
+                    particles.splice(i, 1);
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+        
+        // Start box magic immediately
+        boxSparkInterval = setInterval(spawnBoxSparks, 100);
+
+        function startFireworks() {
+            // Increased frequency for a grander show
+            setInterval(() => {
+                launchRandomFirework();
+                // 40% chance of a "cluster" shot
+                if (Math.random() < 0.4) {
+                    setTimeout(launchRandomFirework, 200);
+                }
+            }, 600); // Much faster rhythm (was 1200)
+
+            document.addEventListener('click', (e) => {
+                // Allow user to create fireworks by clicking empty space
+                if(!e.target.closest('.glass-card') && !e.target.closest('.box-container')) {
+                    createFirework(e.clientX, e.clientY);
+                }
+            });
+        }
+    </script>
+</body>
+</html>
